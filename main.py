@@ -1,14 +1,13 @@
 import pyautogui as pag
 import time
 
-time.sleep(3)
+time.sleep(5)
 
 screenshot = pag.screenshot()
 
-# Coordenadas do cacto que encontramos anteriormente
-pixel = screenshot.getpixel((1830, 1126))
+region = screenshot.crop((0, 800, 2940, 1200))
 
-print(pixel)
+region.save('detection_region.png')
 
 #white background:
 # Mouse position: 403 489
