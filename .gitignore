@@ -16,3 +16,5 @@ instance/
 *.db
 
 game_screenshot.png
+
+detection_region.png
