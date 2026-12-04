@@ -2,12 +2,34 @@ import pyautogui as pag
 import time
 
 time.sleep(5)
+while True:
+    screenshot = pag.screenshot()
 
-screenshot = pag.screenshot()
+    region = screenshot.crop((0, 800, 2940, 1200))
 
-region = screenshot.crop((0, 800, 2940, 1200))
+    pixels = region.load()
 
-region.save('detection_region.png')
+    x, y = pag.position()
+
+    # print(f'X: {x}, Y: {y}')
+    #
+    # print(pixels[1714, 304])
+
+    # Detection point
+    pixel = pixels[602, 272]
+
+
+    if pixel[:3] == (83, 83, 83):
+        print("Obstacle detected!")
+
+
+# Detection area
+for x in range(350, 450, 10):
+    for y in range(250, 350, 10):
+        pixel = pixels[x, y]
+
+        if pixel[:3] == (83, 83, 83):
+            print(f"Obstacle detected at: X={x}, Y={y}")
 
 #white background:
 # Mouse position: 403 489
