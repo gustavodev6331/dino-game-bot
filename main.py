@@ -1,47 +1,57 @@
 import pyautogui as pag
 import time
 
-time.sleep(5)
+time.sleep(4)
+
+
+def dino_on_floor(screenshot):
+    dark_pixels = 0
+
+    for x in range(180, 221):
+        for y in range(1160, 1191):
+            pixel = screenshot.getpixel((x, y))
+
+            if pixel[:3] == (83, 83, 83):
+                dark_pixels += 1
+
+    return dark_pixels
+
+last_jump = 0
+jump_cooldown = 0.5
+
+jumped_for_obstacle = False
+
 while True:
     screenshot = pag.screenshot()
 
-    region = screenshot.crop((0, 800, 2940, 1200))
+    # Check if Dino is on the floor
+    floor_pixels = dino_on_floor(screenshot)
+    on_floor = floor_pixels > 250
 
+    region = screenshot.crop((0, 800, 2940, 1200))
     pixels = region.load()
 
-    x, y = pag.position()
+    detected = False
 
-    # print(f'X: {x}, Y: {y}')
-    #
-    # print(pixels[1714, 304])
-
-    # Detection point
-    pixel = pixels[602, 272]
-
-
-    if pixel[:3] == (83, 83, 83):
-        print("Obstacle detected!")
-
-
-# Detection area
-for x in range(350, 450, 10):
-    for y in range(250, 350, 10):
-        pixel = pixels[x, y]
+    for y in range(230, 340, 3):
+        pixel = pixels[750, y]
 
         if pixel[:3] == (83, 83, 83):
-            print(f"Obstacle detected at: X={x}, Y={y}")
+            detected = True
+            break
 
-#white background:
-# Mouse position: 403 489
-# Screenshot pixel: 806 978
-# Pixel color: (255, 255, 255, 255)
+    if not detected:
+        jumped_for_obstacle = False
 
-#dino:
-# Mouse position: 103 553
-# Screenshot pixel: 206 1106
-# Pixel color: (83, 83, 83, 255)
+    if detected and not jumped_for_obstacle:
+        current_time = time.time()
 
-#obstacle:
-# Mouse position: 915 563
-# Screenshot pixel: 1830 1126
-# Pixel color: (83, 83, 83, 255)
+        if current_time - last_jump > jump_cooldown and on_floor:
+            print(f"Jumping! | Pixels: {floor_pixels}")
+            pag.press("space")
+            last_jump = current_time
+            jumped_for_obstacle = True
+
+        elif not on_floor:
+            print(f"Waiting for floor | Pixels: {floor_pixels}")
+
