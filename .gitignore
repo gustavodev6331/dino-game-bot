@@ -18,3 +18,10 @@ instance/
 game_screenshot.png
 
 detection_region.png
+
+debug.png
+detection_100.png
+detection_500.png
+first_detection.png
+min_detection.png
+max_detection.png
