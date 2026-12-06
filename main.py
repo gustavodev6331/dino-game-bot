@@ -1,57 +1,59 @@
-import pyautogui as pag
+
 import time
+import mss
+import numpy as np
+import pyautogui as pag
 
+pag.PAUSE = 0
+
+# Detection region
+X_START = 170
+X_END = 460
+Y_TOP = 515
+Y_BOT = 570
+
+# Detection settings
+MIN_DARK_PIXELS = 20
+TRIGGER_X = 250
+
+print("Open the game. Starting in 4 seconds...")
 time.sleep(4)
-
-
-def dino_on_floor(screenshot):
-    dark_pixels = 0
-
-    for x in range(180, 221):
-        for y in range(1160, 1191):
-            pixel = screenshot.getpixel((x, y))
-
-            if pixel[:3] == (83, 83, 83):
-                dark_pixels += 1
-
-    return dark_pixels
-
-last_jump = 0
-jump_cooldown = 0.5
 
 jumped_for_obstacle = False
 
-while True:
-    screenshot = pag.screenshot()
+with mss.MSS() as sct:
+    monitor = {
+        "left": X_START,
+        "top": Y_TOP,
+        "width": X_END - X_START,
+        "height": Y_BOT - Y_TOP
+    }
 
-    # Check if Dino is on the floor
-    floor_pixels = dino_on_floor(screenshot)
-    on_floor = floor_pixels > 250
+    while True:
+        screenshot = sct.grab(monitor)
+        img = np.array(screenshot)[:, :, :3]
 
-    region = screenshot.crop((0, 800, 2940, 1200))
-    pixels = region.load()
+        mask = np.all(img < 120, axis=2)
+        dark_pixels = np.count_nonzero(mask)
 
-    detected = False
+        columns = np.where(mask.any(axis=0))[0]
 
-    for y in range(230, 340, 3):
-        pixel = pixels[750, y]
+        detected = dark_pixels >= MIN_DARK_PIXELS
 
-        if pixel[:3] == (83, 83, 83):
-            detected = True
-            break
+        if not detected:
+            jumped_for_obstacle = False
 
-    if not detected:
-        jumped_for_obstacle = False
+        elif not jumped_for_obstacle:
+            obstacle_left = columns[0]
 
-    if detected and not jumped_for_obstacle:
-        current_time = time.time()
+            if obstacle_left <= TRIGGER_X:
+                print(
+                    f"Jumping! | "
+                    f"Pixels: {dark_pixels} | "
+                    f"X: {obstacle_left}"
+                )
 
-        if current_time - last_jump > jump_cooldown and on_floor:
-            print(f"Jumping! | Pixels: {floor_pixels}")
-            pag.press("space")
-            last_jump = current_time
-            jumped_for_obstacle = True
+                pag.press("space")
+                jumped_for_obstacle = True
 
-        elif not on_floor:
-            print(f"Waiting for floor | Pixels: {floor_pixels}")
-
+        time.sleep(0.005)
